@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import List
 
 import faiss
+import httpx
 import numpy as np
 
 from app.core.config import get_settings
@@ -55,14 +56,67 @@ def _get_sentence_transformer():
         return None
 
 
+def _gemini_embed_texts(texts: List[str], api_key: str) -> np.ndarray | None:
+    """Use Gemini's lightweight cloud embedding API so 512 MB hosts don't need local PyTorch."""
+    if not api_key or not texts:
+        return None
+
+    all_vectors: List[List[float]] = []
+    batch_size = 50
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents"
+
+    try:
+        with httpx.Client(timeout=30.0) as client:
+            for start in range(0, len(texts), batch_size):
+                batch = texts[start : start + batch_size]
+                requests_payload = [
+                    {
+                        "model": "models/gemini-embedding-001",
+                        "content": {"parts": [{"text": t}]},
+                    }
+                    for t in batch
+                ]
+                resp = client.post(url, params={"key": api_key}, json={"requests": requests_payload})
+                if resp.status_code != 200:
+                    return None
+                embeddings = resp.json().get("embeddings") or []
+                if len(embeddings) != len(batch):
+                    return None
+                for item in embeddings:
+                    all_vectors.append(item["values"])
+
+        arr = np.array(all_vectors, dtype="float32")
+        norms = np.linalg.norm(arr, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        return arr / norms
+    except Exception:
+        return None
+
+
 def embed_texts(texts: List[str]) -> np.ndarray:
     if not texts:
         return np.zeros((0, 384), dtype="float32")
+
+    settings = get_settings()
+    backend = settings.embedding_backend
+
+    if backend == "hashed":
+        return _hash_embed_texts(texts)
+
+    if backend == "gemini":
+        gem_vecs = _gemini_embed_texts(texts, settings.gemini_api_key)
+        if gem_vecs is not None:
+            return gem_vecs
 
     model = _get_sentence_transformer()
     if model is not None:
         arr = model.encode(texts, normalize_embeddings=True, convert_to_numpy=True)
         return arr.astype("float32")
+
+    if settings.gemini_api_key:
+        gem_vecs = _gemini_embed_texts(texts, settings.gemini_api_key)
+        if gem_vecs is not None:
+            return gem_vecs
 
     return _hash_embed_texts(texts)
 

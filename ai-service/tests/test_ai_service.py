@@ -236,3 +236,28 @@ def test_base64_remote_file_extraction_and_indexing(client: TestClient):
         assert "60,000" in data["pages"][0]["text"]
     finally:
         delete_document_index(doc_id)
+
+
+def test_gemini_embedding_backend_with_mocked_http(monkeypatch):
+    from unittest.mock import MagicMock
+    from app.embeddings.vector_store import _gemini_embed_texts
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.return_value = {
+        "embeddings": [
+            {"values": [3.0, 4.0]},
+            {"values": [0.0, 5.0]},
+        ]
+    }
+
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value.post.return_value = mock_resp
+
+    with patch("app.embeddings.vector_store.httpx.Client", return_value=mock_client):
+        arr = _gemini_embed_texts(["chunk one", "chunk two"], "fake-api-key")
+
+    assert arr is not None
+    assert arr.shape == (2, 2)
+    assert round(float(arr[0][0]), 2) == 0.6
+    assert round(float(arr[0][1]), 2) == 0.8
