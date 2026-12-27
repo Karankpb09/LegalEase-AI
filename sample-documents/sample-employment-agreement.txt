@@ -1,0 +1,19 @@
+EMPLOYMENT OFFER AND APPOINTMENT AGREEMENT (SAMPLE — TESTING ONLY)
+
+Employer: Apex Tech Solutions Pvt. Ltd., Bengaluru, Karnataka ("Company").
+Employee: Mr. Rohan Iyer, Bengaluru, Karnataka ("Employee").
+
+1. Role and Compensation
+The Employee is appointed as Software Engineer effective 01 June 2026 with an annual Cost to Company (CTC) of INR 10,00,000 payable in monthly instalments after statutory deductions under the Income Tax Act, 1961 and Employees' Provident Funds Act.
+
+2. Probation and Notice Period
+The Employee shall undergo a probation period of 6 (six) months. During probation, either party may terminate employment with 15 days written notice. Post confirmation, the Employee must serve a 90 (ninety) days notice period, whereas the Company may terminate with 30 days notice or salary in lieu thereof.
+
+3. Confidentiality and Intellectual Property
+All inventions, source code, and work product created during employment shall belong exclusively to the Company. The Employee shall maintain strict confidentiality of client lists and proprietary technology during employment and for 3 years post termination.
+
+4. Training Bond and Indemnity
+If the Employee resigns within 12 months of joining, the Employee agrees to reimburse INR 1,00,000 towards onboarding and training costs. The Employee agrees to indemnify the Company against any losses resulting from wilful breach of confidentiality.
+
+5. Governing Law and Jurisdiction
+This Agreement is governed by the laws of India, with exclusive jurisdiction of courts in Bengaluru, Karnataka.

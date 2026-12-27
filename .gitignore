@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Uploads & Vector Store Data
+backend/uploads/*
+!backend/uploads/.gitkeep
+ai-service/data/faiss_index/*
+!ai-service/data/faiss_index/.gitkeep
+
+# Build outputs
+frontend/dist/
+frontend/build/
+coverage/
+.pytest_cache/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
