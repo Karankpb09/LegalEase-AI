@@ -15,7 +15,7 @@ class Settings:
         self.llm_provider: str = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
 
         self.gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
-        self.gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+        self.gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
         self.openai_api_key: str = os.getenv("OPENAI_API_KEY", "").strip()
         self.openai_base_url: str = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")

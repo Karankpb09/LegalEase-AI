@@ -1,4 +1,3 @@
-import asyncio
 import json
 import re
 from typing import Any, Optional
@@ -105,36 +104,48 @@ class LLMClient:
             "generationConfig": generation_config,
         }
 
-        candidate_models = [model]
-        if model != "gemini-3.1-flash-lite":
-            candidate_models.append("gemini-3.1-flash-lite")
+        candidate_models: list[str] = []
+        for candidate in (model, "gemini-3.5-flash-lite", "gemini-flash-lite-latest"):
+            if candidate and candidate not in candidate_models:
+                candidate_models.append(candidate)
 
         resp = None
-        async with httpx.AsyncClient(timeout=90.0) as client:
+        last_exc: Exception | None = None
+        async with httpx.AsyncClient(timeout=25.0) as client:
             for m_idx, target_model in enumerate(candidate_models):
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent"
-                for attempt in range(2):
-                    try:
-                        resp = await client.post(
-                            url,
-                            params={"key": self.settings.gemini_api_key},
-                            json=payload,
-                        )
-                    except httpx.RequestError as exc:
-                        raise LLMProviderError(
-                            f"Network error calling Gemini API: {exc}",
-                            code="GEMINI_NETWORK_ERROR",
-                            status_code=502,
-                        ) from exc
-
-                    if resp.status_code == 503 and attempt == 0:
-                        await asyncio.sleep(1.5)
+                try:
+                    resp = await client.post(
+                        url,
+                        params={"key": self.settings.gemini_api_key},
+                        json=payload,
+                    )
+                except httpx.TimeoutException as exc:
+                    last_exc = exc
+                    if m_idx < len(candidate_models) - 1:
                         continue
-                    break
+                    raise LLMProviderError(
+                        "Gemini API timed out while generating response. Please retry.",
+                        code="GEMINI_TIMEOUT",
+                        status_code=504,
+                    ) from exc
+                except httpx.RequestError as exc:
+                    raise LLMProviderError(
+                        f"Network error calling Gemini API: {exc}",
+                        code="GEMINI_NETWORK_ERROR",
+                        status_code=502,
+                    ) from exc
 
-                if resp.status_code == 503 and m_idx < len(candidate_models) - 1:
+                if resp.status_code in (404, 503) and m_idx < len(candidate_models) - 1:
                     continue
                 break
+
+        if resp is None:
+            raise LLMProviderError(
+                f"Gemini API request failed: {last_exc}",
+                code="GEMINI_NETWORK_ERROR",
+                status_code=502,
+            )
 
         if resp.status_code == 429:
             raise LLMProviderError("Gemini API rate limit exceeded. Please wait and retry.", code="LLM_RATE_LIMITED", status_code=429)

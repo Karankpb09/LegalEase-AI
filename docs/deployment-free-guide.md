@@ -38,7 +38,7 @@
    - `AI_SERVICE_INTERNAL_KEY` = `<generate a 64-char random secret>`
    - `LLM_PROVIDER` = `gemini`
    - `GEMINI_API_KEY` = `<your Gemini API key>`
-   - `GEMINI_MODEL` = `gemini-3.8-flash`
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
    - `EMBEDDING_BACKEND` = `gemini`
 5. Click **Deploy Web Service**.
 6. Once live, open `https://<your-ai-service>.onrender.com/health` and confirm `"status": "ok"`.

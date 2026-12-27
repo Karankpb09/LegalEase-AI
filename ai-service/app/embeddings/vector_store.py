@@ -66,7 +66,7 @@ def _gemini_embed_texts(texts: List[str], api_key: str) -> np.ndarray | None:
     url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents"
 
     try:
-        with httpx.Client(timeout=30.0) as client:
+        with httpx.Client(timeout=12.0) as client:
             for start in range(0, len(texts), batch_size):
                 batch = texts[start : start + batch_size]
                 requests_payload = [
