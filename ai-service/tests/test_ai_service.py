@@ -261,3 +261,37 @@ def test_gemini_embedding_backend_with_mocked_http(monkeypatch):
     assert arr.shape == (2, 2)
     assert round(float(arr[0][0]), 2) == 0.6
     assert round(float(arr[0][1]), 2) == 0.8
+
+
+def test_rag_chat_auto_rebuilds_missing_index_from_pages(client: TestClient):
+    headers = {"X-Internal-API-Key": "test-internal-key"}
+    doc_id = "test_self_heal_doc"
+    delete_document_index(doc_id)
+
+    try:
+        with patch("app.rag.rag_engine.LLMClient.generate_json", new_callable=AsyncMock) as mock_gen:
+            mock_gen.return_value = (
+                {
+                    "answer": "Notice period is 45 days (Page 1).",
+                    "not_found_in_document": False,
+                    "cited_chunk_ids": ["chunk-1"],
+                    "distinction_note": "From persisted pages.",
+                },
+                "gemini:mock",
+            )
+            res = client.post(
+                "/api/v1/rag/chat",
+                headers=headers,
+                json={
+                    "document_id": doc_id,
+                    "title": "Self Heal Lease",
+                    "question": "What is the notice period?",
+                    "language": "English",
+                    "pages": [{"page_number": 1, "text": "1. Termination\nNotice period is 45 days.", "headings": ["1. Termination"]}],
+                },
+            )
+            assert res.status_code == 200
+            assert "45 days" in res.json()["answer"]
+            assert len(res.json()["citations"]) >= 1
+    finally:
+        delete_document_index(doc_id)

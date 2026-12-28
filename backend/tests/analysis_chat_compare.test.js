@@ -118,6 +118,30 @@ describe('Analysis, RAG Chat & Comparison APIs', () => {
     expect(res.body.data.conversation.messages).toHaveLength(2);
   });
 
+  test('POST /api/chat/:documentId/message self-heals VECTOR_INDEX_MISSING using persisted pages', async () => {
+    const AppError = require('../utils/AppError');
+    const owner = await createProcessedDocForUser('heal@example.com');
+
+    aiServiceClient.chatWithDocument
+      .mockRejectedValueOnce(new AppError('Vector index not found', 404, 'VECTOR_INDEX_MISSING'))
+      .mockResolvedValueOnce({
+        answer: 'Self-healed: Monthly rent is INR 20,000.',
+        citations: [{ page_number: 1, section: '1. Rent', excerpt: 'Monthly rent is INR 20,000.', score: 0.9 }],
+        distinction_note: 'Rebuilt from stored pages.',
+        not_found_in_document: false
+      });
+
+    const res = await request(app)
+      .post(`/api/chat/${owner.doc._id}/message`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({ message: 'What is the rent?', language: 'English' });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.data.reply.content).toContain('Self-healed');
+    expect(aiServiceClient.chatWithDocument).toHaveBeenCalledTimes(2);
+    expect(aiServiceClient.chatWithDocument.mock.calls[1][0].pages).toHaveLength(1);
+  });
+
   test('POST /api/comparison compares two processed documents and saves record', async () => {
     const owner = await createProcessedDocForUser('comp@example.com', 'Lease v1');
     const docB = await Document.create({

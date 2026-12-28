@@ -6,19 +6,20 @@ LanguageType = Literal["English", "Hindi", "Marathi"]
 ExplanationLevelType = Literal["Beginner", "Intermediate", "Professional"]
 
 
-class ExtractAndIndexRequest(BaseModel):
-    document_id: str
-    file_path: str | None = None
-    file_content_base64: str | None = None
-    file_type: Literal["pdf", "docx", "txt"]
-    title: str = ""
-    category: str = "Other"
-
-
 class PageInput(BaseModel):
     page_number: int
     text: str
     headings: list[str] = Field(default_factory=list)
+
+
+class ExtractAndIndexRequest(BaseModel):
+    document_id: str
+    file_path: str | None = None
+    file_content_base64: str | None = None
+    file_type: Literal["pdf", "docx", "txt"] | None = None
+    pages: list[PageInput] = Field(default_factory=list)
+    title: str = ""
+    category: str = "Other"
 
 
 class ClauseInput(BaseModel):
@@ -59,6 +60,7 @@ class RagChatRequest(BaseModel):
     history: list[ChatMessageInput] = Field(default_factory=list)
     language: LanguageType = "English"
     top_k: int = Field(default=5, ge=1, le=10)
+    pages: list[PageInput] = Field(default_factory=list)
 
 
 class ComparisonDocInput(BaseModel):

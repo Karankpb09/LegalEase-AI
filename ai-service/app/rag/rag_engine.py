@@ -1,5 +1,6 @@
 from app.core.llm_client import LLMClient
-from app.embeddings.vector_store import search_document_chunks
+from app.document_processing.extractor import ExtractedPage, chunk_pages
+from app.embeddings.vector_store import index_document_chunks, search_document_chunks
 from app.models.schemas import RagChatRequest
 
 
@@ -22,7 +23,20 @@ Respond ONLY in valid JSON matching this schema:
 
 
 async def answer_question_with_rag(payload: RagChatRequest) -> dict:
-    retrieved = search_document_chunks(payload.document_id, payload.question, top_k=payload.top_k)
+    try:
+        retrieved = search_document_chunks(payload.document_id, payload.question, top_k=payload.top_k)
+    except FileNotFoundError:
+        if not payload.pages:
+            raise
+        extracted_pages = [
+            ExtractedPage(page_number=p.page_number, text=p.text, headings=p.headings)
+            for p in payload.pages
+        ]
+        chunks = chunk_pages(extracted_pages)
+        if not chunks:
+            raise
+        index_document_chunks(payload.document_id, chunks)
+        retrieved = search_document_chunks(payload.document_id, payload.question, top_k=payload.top_k)
 
     if not retrieved:
         return {

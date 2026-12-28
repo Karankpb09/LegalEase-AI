@@ -55,7 +55,7 @@ async function getHealth() {
   }
 }
 
-async function extractAndIndexDocument({ documentId, filePath, fileType, title, category }) {
+async function extractAndIndexDocument({ documentId, filePath, fileType, title, category, pages }) {
   try {
     let fileContentBase64;
     if (filePath && fs.existsSync(filePath)) {
@@ -70,6 +70,7 @@ async function extractAndIndexDocument({ documentId, filePath, fileType, title, 
         file_path: filePath,
         file_content_base64: fileContentBase64,
         file_type: fileType,
+        pages: !fileContentBase64 && pages?.length ? pages : undefined,
         title,
         category
       },
@@ -134,7 +135,7 @@ async function analyzeRisks({ documentId, title, category, pages, clauses, langu
   }
 }
 
-async function chatWithDocument({ documentId, title, question, history, language }) {
+async function chatWithDocument({ documentId, title, question, history, language, pages }) {
   try {
     const res = await aiClient.post(
       '/api/v1/rag/chat',
@@ -143,7 +144,8 @@ async function chatWithDocument({ documentId, title, question, history, language
         title,
         question,
         history,
-        language
+        language,
+        pages: pages?.length ? pages : undefined
       },
       { headers: getHeaders() }
     );

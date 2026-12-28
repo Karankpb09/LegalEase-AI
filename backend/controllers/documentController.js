@@ -31,7 +31,12 @@ async function runExtractionPipeline(docId) {
       filePath: doc.filePath,
       fileType: doc.fileType,
       title: doc.title,
-      category: doc.category
+      category: doc.category,
+      pages: (doc.pages || []).map((p) => ({
+        page_number: p.pageNumber,
+        text: p.text,
+        headings: p.headings || []
+      }))
     });
 
     doc.pageCount = result.page_count || 0;

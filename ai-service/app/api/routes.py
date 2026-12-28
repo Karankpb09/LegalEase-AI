@@ -9,7 +9,13 @@ from app.analysis.analyzer import analyze_document_risks, simplify_document_cont
 from app.analysis.comparator import compare_documents_with_ai
 from app.core.llm_client import LLMProviderError
 from app.core.security import verify_internal_key
-from app.document_processing.extractor import DocumentExtractionError, extract_document
+from app.document_processing.extractor import (
+    DocumentExtractionError,
+    ExtractedPage,
+    chunk_pages,
+    extract_document,
+    segment_clauses,
+)
 from app.embeddings.vector_store import delete_document_index, index_document_chunks
 from app.models.schemas import (
     CompareRequest,
@@ -41,13 +47,44 @@ async def extract_and_index(payload: ExtractAndIndexRequest):
                 temp_path = tmp.name
             target_path = temp_path
 
+        if not target_path and payload.pages:
+            extracted_pages = [
+                ExtractedPage(page_number=p.page_number, text=p.text, headings=p.headings)
+                for p in payload.pages
+            ]
+            chunks = chunk_pages(extracted_pages)
+            clauses = segment_clauses(extracted_pages)
+            indexed_count = index_document_chunks(payload.document_id, chunks)
+            full_text = "\n".join(p.text for p in extracted_pages)
+            return {
+                "page_count": len(extracted_pages),
+                "pages": [
+                    {"page_number": p.page_number, "text": p.text, "headings": p.headings, "ocr_used": False}
+                    for p in extracted_pages
+                ],
+                "clauses": [
+                    {"clause_id": c.clause_id, "heading": c.heading, "text": c.text, "page_number": c.page_number}
+                    for c in clauses
+                ],
+                "metadata": {
+                    "char_count": len(full_text),
+                    "word_count": len(full_text.split()),
+                    "chunk_count": len(chunks),
+                    "ocr_pages": 0,
+                    "extraction_method": "persisted_pages_reindex",
+                    "language_hint": "en",
+                },
+                "vector_indexed": indexed_count > 0,
+                "indexed_chunks": indexed_count,
+            }
+
         if not target_path:
             raise HTTPException(
                 status_code=400,
                 detail={"code": "FILE_REQUIRED", "message": "Either file_content_base64 or file_path is required."},
             )
 
-        extracted = extract_document(target_path, payload.file_type)
+        extracted = extract_document(target_path, payload.file_type or "pdf")
         indexed_count = index_document_chunks(payload.document_id, extracted["chunks"])
         return {
             "page_count": extracted["page_count"],

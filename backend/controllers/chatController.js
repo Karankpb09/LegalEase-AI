@@ -58,13 +58,34 @@ async function sendChatMessage(req, res, next) {
       content: m.content
     }));
 
-    const aiResponse = await aiServiceClient.chatWithDocument({
-      documentId: doc._id,
-      title: doc.title,
-      question: message,
-      history: recentHistory,
-      language
-    });
+    let aiResponse;
+    try {
+      aiResponse = await aiServiceClient.chatWithDocument({
+        documentId: doc._id,
+        title: doc.title,
+        question: message,
+        history: recentHistory,
+        language
+      });
+    } catch (err) {
+      // Self-heal ephemeral vector store (e.g. after free-tier container restart) using MongoDB-persisted pages
+      if (err.code === 'VECTOR_INDEX_MISSING' && doc.pages?.length > 0) {
+        aiResponse = await aiServiceClient.chatWithDocument({
+          documentId: doc._id,
+          title: doc.title,
+          question: message,
+          history: recentHistory,
+          language,
+          pages: doc.pages.map((p) => ({
+            page_number: p.pageNumber,
+            text: p.text,
+            headings: p.headings || []
+          }))
+        });
+      } else {
+        throw err;
+      }
+    }
 
     const userMsg = {
       role: 'user',
