@@ -12,6 +12,10 @@ const env = {
   aiServiceUrl: (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''),
   aiServiceApiKey: process.env.AI_SERVICE_API_KEY || (process.env.NODE_ENV === 'test' ? 'test-internal-key' : ''),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  frontendUrl: (process.env.FRONTEND_URL || (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',')[0]).trim().replace(/\/+$/, ''),
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+  googleClientSecret: (process.env.GOOGLE_CLIENT_SECRET || '').trim(),
+  googleCallbackUrl: (process.env.GOOGLE_CALLBACK_URL || '').trim(),
   maxFileSizeMb: parseInt(process.env.MAX_FILE_SIZE_MB || '10', 10),
   maxUserStorageMb: parseInt(process.env.MAX_USER_STORAGE_MB || '100', 10),
   uploadDir: path.resolve(__dirname, '..', process.env.UPLOAD_DIR || 'uploads')

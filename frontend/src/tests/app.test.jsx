@@ -29,6 +29,7 @@ describe('LegalEase AI Frontend Flows', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
+    api.get.mockResolvedValue({ data: { data: { googleEnabled: true } } });
   });
 
   test('Protected route redirects unauthenticated users to /login', async () => {
@@ -42,7 +43,7 @@ describe('LegalEase AI Frontend Flows', () => {
 
     fireEvent.change(screen.getByLabelText(/Email address/i), { target: { value: 'user@example.com' } });
     fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'Wrong123' } });
-    fireEvent.click(screen.getByRole('button', { name: /Sign in/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.');
 
@@ -69,7 +70,7 @@ describe('LegalEase AI Frontend Flows', () => {
       }
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Sign in/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
     expect(await screen.findByText(/Workspace Overview/i)).toBeInTheDocument();
   });
 

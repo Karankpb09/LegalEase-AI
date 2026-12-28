@@ -1,41 +1,81 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Clock } from 'lucide-react';
 import BrandLogo from '../../components/BrandLogo';
+import { ButtonSpinner, GoogleIcon } from '../../components/ThemeLoader';
 import { useAuth } from '../../context/AuthContext';
+import api from '../../services/api';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 export default function LoginPage() {
   const { login, sessionNotice, clearSessionNotice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [serverError, setServerError] = useState('');
+  const [searchParams] = useSearchParams();
+  const [serverError, setServerError] = useState(() => searchParams.get('oauthError') || '');
+  const [wakingServer, setWakingServer] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState(true);
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm();
 
+  useEffect(() => {
+    api
+      .get('/auth/oauth/providers')
+      .then((res) => {
+        if (typeof res.data?.data?.googleEnabled === 'boolean') {
+          setGoogleEnabled(res.data.data.googleEnabled);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const onSubmit = async (values) => {
     setServerError('');
     clearSessionNotice();
+    const wakeTimer = setTimeout(() => setWakingServer(true), 2500);
     try {
       await login(values);
       const destination = location.state?.from?.pathname || '/app';
       navigate(destination, { replace: true });
     } catch (err) {
       setServerError(err.message || 'Unable to sign in. Please verify your credentials.');
+    } finally {
+      clearTimeout(wakeTimer);
+      setWakingServer(false);
     }
   };
 
+  const handleGoogleSignIn = () => {
+    setServerError('');
+    clearSessionNotice();
+    if (!googleEnabled) {
+      setServerError(
+        'Google Sign-In is not configured on the backend yet. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_CALLBACK_URL on Render / backend/.env.'
+      );
+      return;
+    }
+    setOauthLoading(true);
+    const originParam = encodeURIComponent(window.location.origin);
+    window.location.href = `${API_BASE_URL}/auth/google?origin=${originParam}`;
+  };
+
+  const busy = isSubmitting || oauthLoading;
+
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="card w-full max-w-md p-8">
+    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center bg-[#f8f9fb] px-4 py-12">
+      <div className="card w-full max-w-md border-slate-200/90 p-8 shadow-sm">
         <div className="mb-6 text-center">
           <div className="flex justify-center">
             <BrandLogo />
           </div>
-          <h1 className="mt-5 text-xl font-bold text-slate-900">Sign in to your account</h1>
+          <h1 className="mt-5 text-xl font-bold text-navy-900">Sign in to your account</h1>
           <p className="mt-1 text-sm text-slate-600">Access your documents, analyses, and RAG workspace</p>
         </div>
 
@@ -52,6 +92,23 @@ export default function LoginPage() {
             <span>{serverError}</span>
           </div>
         )}
+
+        {/* Google OAuth Button */}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleGoogleSignIn}
+          className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-navy-900 shadow-sm transition-colors hover:border-brass-400 hover:bg-brass-50/40 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {oauthLoading ? <ButtonSpinner light={false} /> : <GoogleIcon />}
+          <span>{oauthLoading ? 'Redirecting to Google...' : 'Continue with Google'}</span>
+        </button>
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-slate-200" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">or with email</span>
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div>
@@ -87,9 +144,22 @@ export default function LoginPage() {
             {errors.password && <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>}
           </div>
 
-          <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-2.5">
-            {isSubmitting ? 'Signing in...' : 'Sign in'}
+          <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
+            {isSubmitting ? (
+              <>
+                <ButtonSpinner />
+                <span>Signing in...</span>
+              </>
+            ) : (
+              'Sign in'
+            )}
           </button>
+
+          {wakingServer && isSubmitting && (
+            <p className="rounded-lg border border-brass-200 bg-brass-50 px-3 py-2 text-center text-xs text-brass-700">
+              Connecting to LegalEase server (first wake-up on free tier may take ~30s)...
+            </p>
+          )}
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">

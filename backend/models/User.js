@@ -20,8 +20,24 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: [true, 'Password hash is required'],
+      required: function requiredPasswordHash() {
+        return this.authProvider !== 'google';
+      },
       select: false
+    },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local'
+    },
+    googleId: {
+      type: String,
+      sparse: true,
+      index: true
+    },
+    avatarUrl: {
+      type: String,
+      default: ''
     },
     preferredLanguage: {
       type: String,
@@ -44,6 +60,8 @@ userSchema.methods.toSafeJSON = function toSafeJSON() {
     id: this._id,
     name: this.name,
     email: this.email,
+    authProvider: this.authProvider || 'local',
+    avatarUrl: this.avatarUrl || '',
     preferredLanguage: this.preferredLanguage,
     preferredExplanationLevel: this.preferredExplanationLevel,
     createdAt: this.createdAt,

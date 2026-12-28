@@ -12,6 +12,7 @@ import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
 import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage';
 import TermsDisclaimerPage from './pages/public/TermsDisclaimerPage';
+import OAuthCallbackPage from './pages/public/OAuthCallbackPage';
 
 import OverviewPage from './pages/app/OverviewPage';
 import MyDocumentsPage from './pages/app/MyDocumentsPage';
@@ -34,6 +35,7 @@ export function AppRoutes() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/terms" element={<TermsDisclaimerPage />} />
       </Route>

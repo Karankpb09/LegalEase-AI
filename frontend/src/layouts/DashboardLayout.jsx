@@ -18,6 +18,7 @@ import {
   X
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import { FullPageThemeLoader } from '../components/ThemeLoader';
 import { useAuth } from '../context/AuthContext';
 
 const NAV_ITEMS = [
@@ -37,11 +38,19 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const handleLogout = () => {
-    logout();
-    navigate('/login');
+    setSigningOut(true);
+    setTimeout(() => {
+      logout('You have been signed out securely.');
+      navigate('/login');
+    }, 350);
   };
+
+  if (signingOut) {
+    return <FullPageThemeLoader message="Signing out securely..." subtext="Clearing local session" />;
+  }
 
   const renderNavLinks = (onSelect, isCollapsed = false) => (
     <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">

@@ -192,6 +192,18 @@ export function AuthProvider({ children }) {
     return nextUser;
   };
 
+  const loginWithToken = useCallback(
+    async (nextToken) => {
+      localStorage.setItem(TOKEN_KEY, nextToken);
+      localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+      const res = await api.get('/auth/me');
+      const nextUser = res.data.data.user;
+      persistAuth(nextToken, nextUser);
+      return nextUser;
+    },
+    [persistAuth]
+  );
+
   const updateUserState = (nextUser) => {
     localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
     setUser(nextUser);
@@ -208,6 +220,7 @@ export function AuthProvider({ children }) {
         clearSessionNotice,
         login,
         register,
+        loginWithToken,
         logout,
         refreshUser,
         updateUserState

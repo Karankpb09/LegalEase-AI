@@ -65,6 +65,11 @@
    - `AI_SERVICE_URL` = `https://<your-ai-service>.onrender.com`
    - `AI_SERVICE_API_KEY` = `<EXACT same value as AI_SERVICE_INTERNAL_KEY>`
    - `CORS_ORIGIN` = `https://<your-app>.vercel.app` *(update right after Step 4)*
+   - *(Optional — for Google Sign-In OAuth):*
+     - `GOOGLE_CLIENT_ID` = `<from Google Cloud Console → OAuth 2.0 Client ID>`
+     - `GOOGLE_CLIENT_SECRET` = `<from Google Cloud Console>`
+     - `GOOGLE_CALLBACK_URL` = `https://<your-backend>.onrender.com/api/auth/google/callback`
+     *(In Google Cloud Console, add `https://<your-backend>.onrender.com/api/auth/google/callback` under Authorized redirect URIs.)*
 4. Confirm **MongoDB Atlas → Security → Network Access** allows `0.0.0.0/0`.
 5. Once live, verify `https://<your-backend>.onrender.com/health` returns `"status": "ok"`.
 
