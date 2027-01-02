@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, Smartphone, X } from 'lucide-react';
 import { useState } from 'react';
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
@@ -81,6 +81,15 @@ export default function PublicLayout() {
               <Link to="/terms" onClick={() => setMobileOpen(false)} className="text-sm font-medium text-slate-700">
                 Terms & Disclaimer
               </Link>
+              <a
+                href="/downloads/legalease-ai.apk"
+                download="LegalEase-AI.apk"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-brass-700"
+              >
+                <Smartphone className="h-4 w-4" />
+                Download Android App (.apk)
+              </a>
               <div className="mt-2 flex gap-2 border-t border-slate-100 pt-3">
                 {isAuthenticated ? (
                   <Link to="/app" className="btn-primary w-full" onClick={() => setMobileOpen(false)}>
@@ -129,6 +138,9 @@ export default function PublicLayout() {
               <Link to="/terms" className="hover:text-brass-400">
                 Terms & Disclaimer
               </Link>
+              <a href="/downloads/legalease-ai.apk" download="LegalEase-AI.apk" className="hover:text-brass-400">
+                Android App (.apk)
+              </a>
             </div>
           </div>
           <div className="mt-6 border-t border-navy-700/80 pt-6 text-xs text-slate-400">

@@ -188,6 +188,17 @@ export default function LoginPage() {
             Create an account
           </Link>
         </p>
+
+        <p className="mt-3 text-center text-xs text-slate-500">
+          Using Android?{' '}
+          <a
+            href="/downloads/legalease-ai.apk"
+            download="LegalEase-AI.apk"
+            className="font-medium text-navy-800 underline decoration-brass-500/70 underline-offset-2 hover:text-brass-700"
+          >
+            Download Android App (.apk)
+          </a>
+        </p>
       </div>
     </div>
   );

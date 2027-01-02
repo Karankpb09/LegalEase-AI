@@ -16,6 +16,7 @@ import {
   MessageSquareText,
   Scale,
   ShieldAlert,
+  Smartphone,
   Sparkles
 } from 'lucide-react';
 import DisclaimerBanner from '../../components/DisclaimerBanner';
@@ -252,6 +253,14 @@ export default function LandingPage() {
               <Link to="/login" className="btn-secondary px-6 py-3 text-sm">
                 Sign In (Email / Google)
               </Link>
+              <a
+                href="/downloads/legalease-ai.apk"
+                download="LegalEase-AI.apk"
+                className="inline-flex items-center gap-2 rounded-lg border border-brass-300 bg-brass-50 px-5 py-3 text-sm font-medium text-navy-900 transition-colors hover:bg-brass-100"
+              >
+                <Smartphone className="h-4 w-4 text-brass-700" />
+                Download Android App (.apk)
+              </a>
             </div>
           </div>
 
