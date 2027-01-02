@@ -18,6 +18,10 @@ const env = {
   googleCallbackUrl: (process.env.GOOGLE_CALLBACK_URL || '').trim(),
   maxFileSizeMb: parseInt(process.env.MAX_FILE_SIZE_MB || '10', 10),
   maxUserStorageMb: parseInt(process.env.MAX_USER_STORAGE_MB || '100', 10),
+  adminEmails: (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
   uploadDir: path.resolve(__dirname, '..', process.env.UPLOAD_DIR || 'uploads')
 };
 

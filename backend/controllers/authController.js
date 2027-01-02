@@ -39,6 +39,10 @@ function isGoogleOAuthConfigured() {
   return Boolean(env.googleClientId && env.googleClientSecret && env.googleCallbackUrl);
 }
 
+function isConfiguredAdminEmail(email) {
+  return Boolean(email && env.adminEmails && env.adminEmails.includes(String(email).toLowerCase()));
+}
+
 function resolveAllowedFrontendUrl(candidateOrigin) {
   const allowed = env.corsOrigin
     .split(',')
@@ -68,6 +72,7 @@ async function register(req, res, next) {
       email,
       passwordHash,
       authProvider: 'local',
+      role: isConfiguredAdminEmail(email) ? 'admin' : 'user',
       preferredLanguage: preferredLanguage || 'English'
     });
 
@@ -107,6 +112,11 @@ async function login(req, res, next) {
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       return next(new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS'));
+    }
+
+    if (isConfiguredAdminEmail(user.email) && user.role !== 'admin') {
+      user.role = 'admin';
+      await user.save();
     }
 
     const token = issueToken(user._id);
@@ -269,6 +279,9 @@ async function handleGoogleCallback(req, res) {
       if (!user.avatarUrl && avatarUrl) {
         user.avatarUrl = avatarUrl;
       }
+      if (isConfiguredAdminEmail(user.email) && user.role !== 'admin') {
+        user.role = 'admin';
+      }
       await user.save();
     } else {
       user = await User.create({
@@ -277,6 +290,7 @@ async function handleGoogleCallback(req, res) {
         authProvider: 'google',
         googleId,
         avatarUrl,
+        role: isConfiguredAdminEmail(email) ? 'admin' : 'user',
         preferredLanguage: 'English'
       });
     }

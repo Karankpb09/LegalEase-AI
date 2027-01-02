@@ -39,6 +39,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user'
+    },
     preferredLanguage: {
       type: String,
       enum: LANGUAGES,
@@ -62,6 +67,7 @@ userSchema.methods.toSafeJSON = function toSafeJSON() {
     email: this.email,
     authProvider: this.authProvider || 'local',
     avatarUrl: this.avatarUrl || '',
+    role: this.role || 'user',
     preferredLanguage: this.preferredLanguage,
     preferredExplanationLevel: this.preferredExplanationLevel,
     createdAt: this.createdAt,

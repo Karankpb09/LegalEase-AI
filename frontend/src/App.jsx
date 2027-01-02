@@ -24,6 +24,16 @@ import DocumentComparisonPage from './pages/app/DocumentComparisonPage';
 import LegalGlossaryPage from './pages/app/LegalGlossaryPage';
 import AnalysisHistoryPage from './pages/app/AnalysisHistoryPage';
 import SettingsPage from './pages/app/SettingsPage';
+import AdminDashboardPage from './pages/app/AdminDashboardPage';
+import { useAuth } from './context/AuthContext';
+
+function AdminRoute({ children }) {
+  const { user } = useAuth();
+  if (user?.role !== 'admin') {
+    return <Navigate to="/app" replace />;
+  }
+  return children;
+}
 
 export function AppRoutes() {
   return (
@@ -59,6 +69,14 @@ export function AppRoutes() {
         <Route path="glossary" element={<LegalGlossaryPage />} />
         <Route path="history" element={<AnalysisHistoryPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route
+          path="admin"
+          element={
+            <AdminRoute>
+              <AdminDashboardPage />
+            </AdminRoute>
+          }
+        />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

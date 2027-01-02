@@ -13,6 +13,7 @@ import {
   MessageSquareText,
   Scale,
   Settings,
+  Shield,
   ShieldAlert,
   UploadCloud,
   X
@@ -52,9 +53,14 @@ export default function DashboardLayout() {
     return <FullPageThemeLoader message="Signing out securely..." subtext="Clearing local session" />;
   }
 
+  const navItems =
+    user?.role === 'admin'
+      ? [...NAV_ITEMS, { to: '/app/admin', label: 'Admin Monitor', icon: Shield }]
+      : NAV_ITEMS;
+
   const renderNavLinks = (onSelect, isCollapsed = false) => (
     <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-      {NAV_ITEMS.map((item) => {
+      {navItems.map((item) => {
         const Icon = item.icon;
         return (
           <NavLink
@@ -113,7 +119,12 @@ export default function DashboardLayout() {
         <div className="shrink-0 border-t border-navy-700/80 bg-navy-900 p-3">
           {!collapsed && user && (
             <div className="mb-2 rounded-lg border border-navy-700 bg-navy-800 px-3 py-2">
-              <p className="truncate text-xs font-semibold text-white">{user.name}</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-xs font-semibold text-white">{user.name}</p>
+                <span className="rounded bg-brass-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-brass-400">
+                  {user.role || 'user'}
+                </span>
+              </div>
               <p className="truncate text-[11px] text-slate-400">{user.email}</p>
             </div>
           )}

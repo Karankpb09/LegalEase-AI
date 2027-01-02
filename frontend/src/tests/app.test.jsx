@@ -42,7 +42,7 @@ describe('LegalEase AI Frontend Flows', () => {
     renderAt('/login');
 
     fireEvent.change(screen.getByLabelText(/Email address/i), { target: { value: 'user@example.com' } });
-    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'Wrong123' } });
+    fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: 'Wrong123' } });
     fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.');
@@ -79,7 +79,7 @@ describe('LegalEase AI Frontend Flows', () => {
 
     fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: 'Rohan Iyer' } });
     fireEvent.change(screen.getByLabelText(/Email address/i), { target: { value: 'rohan@example.com' } });
-    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: '123' } });
+    fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: '123' } });
     fireEvent.click(screen.getByRole('button', { name: /Create Account/i }));
 
     expect(await screen.findByText(/Password must be at least 8 characters/i)).toBeInTheDocument();

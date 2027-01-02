@@ -58,3 +58,5 @@ services:
         sync: false
       - key: GOOGLE_CALLBACK_URL
         sync: false
+      - key: ADMIN_EMAILS
+        sync: false

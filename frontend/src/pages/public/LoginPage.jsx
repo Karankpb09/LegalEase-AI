@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Clock } from 'lucide-react';
+import { AlertCircle, Clock, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import BrandLogo from '../../components/BrandLogo';
 import { ButtonSpinner, GoogleIcon } from '../../components/ThemeLoader';
 import { useAuth } from '../../context/AuthContext';
@@ -18,6 +18,7 @@ export default function LoginPage() {
   const [wakingServer, setWakingServer] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [googleEnabled, setGoogleEnabled] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -69,42 +70,43 @@ export default function LoginPage() {
   const busy = isSubmitting || oauthLoading;
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center bg-[#f8f9fb] px-4 py-12">
-      <div className="card w-full max-w-md border-slate-200/90 p-8 shadow-sm">
-        <div className="mb-6 text-center">
+    <div className="flex min-h-[calc(100vh-4rem)] items-start justify-center bg-[#f8f9fb] px-3 py-6 sm:min-h-[calc(100vh-8rem)] sm:items-center sm:px-4 sm:py-12">
+      <div className="card w-full max-w-md border-slate-200/90 p-5 shadow-sm sm:p-8">
+        <div className="mb-5 text-center sm:mb-6">
           <div className="flex justify-center">
-            <BrandLogo />
+            <BrandLogo size="sm" />
           </div>
-          <h1 className="mt-5 text-xl font-bold text-navy-900">Sign in to your account</h1>
-          <p className="mt-1 text-sm text-slate-600">Access your documents, analyses, and RAG workspace</p>
+          <h1 className="mt-4 text-lg font-bold text-navy-900 sm:mt-5 sm:text-xl">Sign in to your account</h1>
+          <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+            Access your legal documents, analyses, and RAG workspace
+          </p>
         </div>
 
         {sessionNotice && !serverError && (
-          <div role="status" className="mb-5 flex items-start gap-2.5 rounded-lg border border-brass-200 bg-brass-50 p-3 text-sm text-navy-800">
+          <div role="status" className="mb-4 flex items-start gap-2.5 rounded-lg border border-brass-200 bg-brass-50 p-3 text-xs text-navy-800 sm:mb-5 sm:text-sm">
             <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brass-600" />
             <span>{sessionNotice}</span>
           </div>
         )}
 
         {serverError && (
-          <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+          <div role="alert" className="mb-4 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 sm:mb-5 sm:text-sm">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{serverError}</span>
           </div>
         )}
 
-        {/* Google OAuth Button */}
         <button
           type="button"
           disabled={busy}
           onClick={handleGoogleSignIn}
-          className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-navy-900 shadow-sm transition-colors hover:border-brass-400 hover:bg-brass-50/40 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-navy-900 shadow-sm transition-colors hover:border-brass-400 hover:bg-brass-50/40 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {oauthLoading ? <ButtonSpinner light={false} /> : <GoogleIcon />}
           <span>{oauthLoading ? 'Redirecting to Google...' : 'Continue with Google'}</span>
         </button>
 
-        <div className="my-5 flex items-center gap-3">
+        <div className="my-4 flex items-center gap-3 sm:my-5">
           <div className="h-px flex-1 bg-slate-200" />
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">or with email</span>
           <div className="h-px flex-1 bg-slate-200" />
@@ -118,8 +120,10 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
+              inputMode="email"
               autoComplete="email"
-              className="input-field mt-1"
+              enterKeyHint="next"
+              className="input-field mt-1 min-h-[44px] text-base sm:text-sm"
               placeholder="you@example.com"
               {...register('email', {
                 required: 'Email is required',
@@ -133,18 +137,29 @@ export default function LoginPage() {
             <label htmlFor="password" className="block text-sm font-medium text-slate-700">
               Password
             </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              className="input-field mt-1"
-              placeholder="Enter your password"
-              {...register('password', { required: 'Password is required' })}
-            />
+            <div className="relative mt-1">
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                enterKeyHint="go"
+                className="input-field min-h-[44px] pr-11 text-base sm:text-sm"
+                placeholder="Enter your password"
+                {...register('password', { required: 'Password is required' })}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-navy-800"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
             {errors.password && <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>}
           </div>
 
-          <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
+          <button type="submit" disabled={busy} className="btn-primary min-h-[46px] w-full py-2.5 text-sm">
             {isSubmitting ? (
               <>
                 <ButtonSpinner />
@@ -162,7 +177,12 @@ export default function LoginPage() {
           )}
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <div className="mt-5 flex items-center justify-center gap-1.5 rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+          <ShieldCheck className="h-3.5 w-3.5 text-brass-600 shrink-0" />
+          <span>30-min inactivity auto-logout · User-isolated access</span>
+        </div>
+
+        <p className="mt-5 text-center text-sm text-slate-600">
           New to LegalEase AI?{' '}
           <Link to="/register" className="font-medium text-brass-700 hover:text-navy-800">
             Create an account

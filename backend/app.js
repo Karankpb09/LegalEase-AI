@@ -13,6 +13,7 @@ const comparisonRoutes = require('./routes/comparisonRoutes');
 const glossaryRoutes = require('./routes/glossaryRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -72,6 +73,7 @@ app.use('/api/comparison', comparisonRoutes);
 app.use('/api/glossary', glossaryRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -38,4 +38,11 @@ async function protect(req, res, next) {
   }
 }
 
-module.exports = { protect };
+function requireAdmin(req, _res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return next(new AppError('Administrator privileges are required for this action.', 403, 'FORBIDDEN'));
+  }
+  return next();
+}
+
+module.exports = { protect, requireAdmin };
