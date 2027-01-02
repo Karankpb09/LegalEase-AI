@@ -143,8 +143,14 @@ export default function PublicLayout() {
               </a>
             </div>
           </div>
-          <div className="mt-6 border-t border-navy-700/80 pt-6 text-xs text-slate-400">
-            © {new Date().getFullYear()} LegalEase AI. Educational & informational document intelligence.
+          <div className="mt-6 flex flex-col justify-between gap-2 border-t border-navy-700/80 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center">
+            <span>© {new Date().getFullYear()} LegalEase AI. Educational &amp; informational document intelligence.</span>
+            <span>
+              Architected &amp; developed by{' '}
+              <Link to="/about" className="font-medium text-brass-400 hover:underline">
+                Karan P. Babar
+              </Link>
+            </span>
           </div>
         </div>
       </footer>
